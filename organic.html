@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Organic Path: Sustainable Farming for a Better Future</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and define custom colors -->
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                'primary-green': '#38761D', // Darker earthy green
+                'accent-yellow': '#F3C43B', // Natural yellow for accents
+                'bg-light': '#F8FAF8', // Very light off-white
+                'success': '#059669', // Green for success notification
+              },
+              fontFamily: {
+                sans: ['Inter', 'sans-serif'],
+              }
+            }
+          }
+        }
+    </script>
+    <style>
+        /* Custom CSS for Inter font import and transition effects */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* Smooth scrolling for anchor links */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Cart modal transition */
+        .cart-modal {
+            transition: transform 0.3s ease-out;
+            transform: translateX(100%);
+        }
+        .cart-modal.open {
+            transform: translateX(0);
+        }
+
+        /* Notification transition */
+        .notification-hide {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        }
+        .notification-show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="font-sans bg-bg-light text-gray-800">
+
+    <!-- Notification Toast -->
+    <div id="notification-toast" class="fixed bottom-4 right-4 z-[100] bg-success text-white px-6 py-3 rounded-xl shadow-2xl notification-hide">
+        Item added to cart successfully!
+    </div>
+
+    <!-- Cart Modal (Off-canvas) -->
+    <div id="cart-modal" class="cart-modal fixed top-0 right-0 w-full md:w-96 h-full bg-white shadow-2xl z-50 flex flex-col p-6">
+        <div class="flex justify-between items-center pb-4 border-b border-gray-200">
+            <h3 class="text-3xl font-bold text-primary-green">🛒 Your Cart</h3>
+            <button onclick="toggleCart(false)" class="text-gray-500 hover:text-gray-900 text-3xl font-light leading-none">&times;</button>
+        </div>
+        <div id="cart-items-container" class="flex-grow overflow-y-auto py-4 space-y-4">
+            <!-- Cart items will be rendered here by JS -->
+        </div>
+        <div class="pt-4 border-t border-gray-200">
+            <div class="flex justify-between items-center text-xl font-bold mb-4">
+                <span>Total:</span>
+                <span id="cart-total-amount">₹0.00</span> 
+            </div>
+            
+            <button onclick="toggleCart(false)" class="w-full py-3 mb-2 bg-primary-green text-white font-bold rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                ← Continue Shopping
+            </button>
+            <button class="w-full py-3 bg-accent-yellow text-primary-green font-bold rounded-lg shadow-md hover:bg-yellow-400 transition duration-300">
+                Proceed to Checkout
+            </button>
+            <button onclick="clearCart()" class="w-full mt-2 py-2 text-sm text-red-600 hover:text-red-800 transition duration-300">
+                Clear Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-primary-green cursor-pointer" onclick="navigateTo('home-view')">
+                <span class="text-accent-yellow">🌱</span> OrganicPath
+            </h1>
+            <div class="flex items-center space-x-6">
+                <nav class="hidden md:flex space-x-6 text-gray-600 font-medium">
+                    <a href="#principles" class="hover:text-primary-green transition duration-300">Principles</a>
+                    <a href="#benefits" class="hover:text-primary-green transition duration-300">Benefits</a>
+                    <a href="#techniques" class="hover:text-primary-green transition duration-300">Techniques</a>
+                </nav>
+                <!-- Shop Button -->
+                <button onclick="navigateTo('shop-category-view')" class="px-4 py-2 bg-primary-green text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-300 transform hover:scale-105">
+                    🛍️ Shop Organic
+                </button>
+                <!-- Cart Button -->
+                <button onclick="toggleCart(true)" class="relative p-2 rounded-full bg-bg-light hover:bg-gray-200 transition duration-300">
+                    <svg class="w-6 h-6 text-primary-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span id="cart-count" class="absolute -top-1 -right-1 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="max-w-7xl mx-auto">
+        <!-- 1. HOME VIEW (Initial Content) -->
+        <div id="home-view" class="view">
+            <!-- Hero Section (Existing Content) -->
+            <section class="bg-primary-green text-white py-16 md:py-24 rounded-b-3xl shadow-xl">
+                <div class="mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="md:w-1/2 text-center md:text-left">
+                        <p class="text-accent-yellow text-lg uppercase tracking-wider mb-2 font-semibold">Cultivating Tomorrow</p>
+                        <h2 class="text-5xl md:text-6xl font-extrabold leading-tight mb-6">
+                            Grow Healthy, Live Sustainably
+                        </h2>
+                        <p class="text-xl opacity-90 mb-8">
+                            Discover the proven methods of organic farming that nourish the soil, protect the environment, and deliver truly healthy food.
+                        </p>
+                        <button onclick="navigateTo('shop-category-view')" class="inline-block px-8 py-3 bg-accent-yellow text-primary-green font-bold text-lg rounded-full shadow-lg hover:bg-yellow-400 transition duration-300 transform hover:scale-105">
+                            Shop Organic Produce
+                        </button>
+                    </div>
+                    <div class="md:w-1/2 mt-8 md:mt-0">
+                        <!-- Placeholder Image for a field -->
+                        <img src="https://placehold.co/600x400/5c9405/ffffff?text=Healthy+Field" 
+                             alt="A lush green organic farm field with crops" 
+                             class="w-full h-auto rounded-xl shadow-2xl object-cover">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Principles, Benefits, Techniques Sections (Existing Content) -->
+            <section id="principles" class="py-16 md:py-20">
+                <div class="mx-auto px-4 sm:px-6 lg:px-8">
+                    <h3 class="text-4xl font-extrabold text-center text-primary-green mb-12">The Four Pillars of Organic Farming</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-t-4 border-accent-yellow"><div class="text-4xl mb-4 text-accent-yellow">🧑‍🌾</div><h4 class="text-2xl font-bold mb-3 text-gray-900">Health</h4><p class="text-gray-600">Organic farming sustains and enhances the health of soil, plant, animal, human, and planet as one and indivisible.</p></div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-t-4 border-accent-yellow"><div class="text-4xl mb-4 text-accent-yellow">🌍</div><h4 class="text-2xl font-bold mb-3 text-gray-900">Ecology</h4><p class="text-gray-600">It is based on living ecological systems and cycles, working with them, mimicking them, and helping to sustain them.</p></div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-t-4 border-accent-yellow"><div class="text-4xl mb-4 text-accent-yellow">🤝</div><h4 class="text-2xl font-bold mb-3 text-gray-900">Fairness</h4><p class="text-gray-600">Organic farming should be built upon relationships that ensure fairness regarding the common environment and life opportunities.</p></div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-t-4 border-accent-yellow"><div class="text-4xl mb-4 text-accent-yellow">💚</div><h4 class="text-2xl font-bold mb-3 text-gray-900">Care</h4><p class="text-gray-600">It should be managed in a precautionary and responsible manner to protect the health and well-being of future generations and the environment.</p></div>
+                    </div>
+                </div>
+            </section>
+            <!-- Benefits Section is large, keeping it separate for structure -->
+            <section id="benefits" class="bg-primary-green text-white py-16 md:py-20 rounded-t-3xl shadow-inner">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h3 class="text-4xl font-extrabold text-center mb-12">Why Choose Organic?</h3>
+        
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="bg-white text-gray-800 p-8 rounded-xl shadow-xl"><h4 class="text-2xl font-bold mb-3 flex items-center text-primary-green"><svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.526a2 2 0 01-1.789-2.894l3.5-7z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 13H3a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2z"></path></svg>Improved Soil Health</h4><p>Organic practices like composting and cover cropping increase organic matter, leading to better soil structure, water retention, and fertility without synthetic fertilizers.</p></div>
+                        <div class="bg-white text-gray-800 p-8 rounded-xl shadow-xl"><h4 class="text-2xl font-bold mb-3 flex items-center text-primary-green"><svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>Reduced Pollution</h4><p>By avoiding synthetic pesticides and herbicides, organic farms prevent toxic runoff into local waterways, protecting aquatic life and drinking water sources.</p></div>
+                        <div class="bg-white text-gray-800 p-8 rounded-xl shadow-xl"><h4 class="text-2xl font-bold mb-3 flex items-center text-primary-green"><svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.03 12.03 0 002 12c0 2.514.838 4.887 2.372 6.814A11.935 11.935 0 0012 22c2.476 0 4.81-.825 6.708-2.327.994-.784 1.879-1.761 2.613-2.868A13.842 13.842 0 0022 12c0-1.898-.59-3.665-1.554-5.184z"></path></svg>Enhanced Biodiversity</h4><p>A lack of chemical inputs supports a richer variety of wildlife, insects, and microorganisms, creating a balanced and resilient farm ecosystem.</p></div>
+                    </div>
+                </div>
+            </section>
+            <section id="techniques" class="py-16 md:py-20 bg-bg-light">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h3 class="text-4xl font-extrabold text-center text-primary-green mb-12">Core Organic Techniques</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div class="flex flex-col md:flex-row bg-white rounded-xl shadow-xl overflow-hidden"><div class="md:w-1/3 flex items-center justify-center p-4 bg-accent-yellow"><img src="https://placehold.co/150x150/f3c43b/38761d?text=Rotate" alt="Crop rotation icon" class="w-24 h-24 rounded-full border-4 border-white object-cover"></div><div class="md:w-2/3 p-6"><h4 class="text-2xl font-bold mb-2 text-primary-green">Crop Rotation</h4><p class="text-gray-600">Changing the type of crop grown in a field over a cycle. This technique naturally breaks pest and disease cycles and balances soil nutrient demands.</p></div></div>
+                        <div class="flex flex-col md:flex-row bg-white rounded-xl shadow-xl overflow-hidden"><div class="md:w-1/3 flex items-center justify-center p-4 bg-accent-yellow"><img src="https://placehold.co/150x150/f3c43b/38761d?text=Compost" alt="Composting icon" class="w-24 h-24 rounded-full border-4 border-white object-cover"></div><div class="md:w-2/3 p-6"><h4 class="text-2xl font-bold mb-2 text-primary-green">Composting & Manuring</h4><p class="text-gray-600">The essential process of recycling organic materials (plant residues, manure) back into humus-rich soil, creating natural, slow-release fertilizer.</p></div></div>
+                        <div class="flex flex-col md:flex-row bg-white rounded-xl shadow-xl overflow-hidden"><div class="md:w-1/3 flex items-center justify-center p-4 bg-accent-yellow"><img src="https://placehold.co/150x150/f3c43b/38761d?text=Insects" alt="Ladybug for natural pest control" class="w-24 h-24 rounded-full border-4 border-white object-cover"></div><div class="md:w-2/3 p-6"><h4 class="text-2xl font-bold mb-2 text-primary-green">Natural Pest Control</h4><p class="text-gray-600">Managing pests through biological controls (introducing beneficial insects like ladybugs) and non-chemical methods, enhancing farm biodiversity.</p></div></div>
+                        <div class="flex flex-col md:flex-row bg-white rounded-xl shadow-xl overflow-hidden"><div class="md:w-1/3 flex items-center justify-center p-4 bg-accent-yellow"><img src="https://placehold.co/150x150/f3c43b/38761d?text=Cover" alt="Cover cropping icon" class="w-24 h-24 rounded-full border-4 border-white object-cover"></div><div class="md:w-2/3 p-6"><h4 class="text-2xl font-bold mb-2 text-primary-green">Cover Cropping</h4><p class="text-gray-600">Planting non-cash crops (like legumes or grasses) between harvest seasons to enrich the soil, prevent erosion, and suppress weeds naturally.</p></div></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 2. SHOP CATEGORY VIEW -->
+        <div id="shop-category-view" class="view hidden py-16 md:py-20 px-4 sm:px-6 lg:px-8">
+            <h3 class="text-5xl font-extrabold text-center text-primary-green mb-12">Browse Organic Categories</h3>
+            <div id="category-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <!-- Categories rendered here by JS -->
+            </div>
+            <div class="text-center mt-12">
+                <button onclick="navigateTo('home-view')" class="text-primary-green font-semibold hover:underline">← Back to Home</button>
+            </div>
+        </div>
+
+        <!-- 3. PRODUCT LISTING VIEW -->
+        <div id="product-listing-view" class="view hidden py-16 md:py-20 px-4 sm:px-6 lg:px-8">
+            <h3 id="product-listing-title" class="text-5xl font-extrabold text-center text-primary-green mb-12">Organic Fruits</h3>
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Products rendered here by JS -->
+            </div>
+            <div class="text-center mt-12">
+                <!-- This is the 'Back to Categories' button -->
+                <button onclick="navigateTo('shop-category-view')" class="text-primary-green font-semibold hover:underline px-6 py-2 rounded-lg border border-primary-green hover:bg-primary-green hover:text-white transition duration-300">
+                    ← Back to Categories
+                </button>
+            </div>
+        </div>
+
+    </main>
+    
+    <!-- Call to Action / Contact Footer (Kept outside main views) -->
+    <footer id="contact" class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h4 class="text-3xl font-bold mb-4 text-accent-yellow">Ready to Go Organic?</h4>
+            <p class="text-lg mb-8 text-gray-300">
+                Connect with us to learn more, find resources, or locate certified organic farms and products in your area.
+            </p>
+            
+            <div class="flex justify-center gap-6 mb-8 text-gray-400">
+                <p>Email: info@organicpath.com</p>
+                <p>Phone: (555) 123-GROW</p>
+            </div>
+            
+            <a href="#" class="inline-block px-8 py-3 bg-primary-green text-white font-bold rounded-full shadow-lg hover:bg-green-700 transition duration-300 transform hover:scale-105">
+                Get In Touch
+            </a>
+
+            <div class="mt-8 pt-6 border-t border-gray-700 text-sm text-gray-500">
+                &copy; 2025 OrganicPath. All rights reserved. | Cultivating a Healthier Planet.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for View, State, and Cart Management -->
+    <script>
+        // --- Configuration ---
+        const CURRENCY_SYMBOL = '₹'; // Set currency to Indian Rupee
+
+        // --- 1. MOCK DATA (Expanded to over 20 items per category for a total of 115 products) ---
+        const products = [
+            // --- FRUITS (25 items) ---
+            { id: 101, category: 'Fruits', name: 'Organic Apples (Kashmiri, 1kg)', price: 250.00, image: 'https://placehold.co/100x100/A00000/FFFFFF?text=🍎', unit: 'kg' },
+            { id: 102, category: 'Fruits', name: 'Alphonso Mango (Pair)', price: 400.00, image: 'https://placehold.co/100x100/FF8C00/FFFFFF?text=🥭', unit: 'Pair' },
+            { id: 103, category: 'Fruits', name: 'Banana (Yellow, Doz)', price: 90.00, image: 'https://placehold.co/100x100/FFD700/000000?text=🍌', unit: 'Doz' },
+            { id: 104, category: 'Fruits', name: 'Pomegranate (1pc)', price: 70.00, image: 'https://placehold.co/100x100/8B0000/FFFFFF?text=🔴', unit: 'pc' },
+            { id: 105, category: 'Fruits', name: 'Kiwi (Pack of 3)', price: 150.00, image: 'https://placehold.co/100x100/9ACD32/000000?text=🥝', unit: 'Pack' },
+            { id: 106, category: 'Fruits', name: 'Grapes (Green Seedless, 500g)', price: 110.00, image: 'https://placehold.co/100x100/4B0082/FFFFFF?text=🍇', unit: 'g' },
+            { id: 107, category: 'Fruits', name: 'Oranges (Nagpur, 1kg)', price: 180.00, image: 'https://placehold.co/100x100/FFA500/FFFFFF?text=🍊', unit: 'kg' },
+            { id: 108, category: 'Fruits', name: 'Strawberry (200g Box)', price: 280.00, image: 'https://placehold.co/100x100/DC143C/FFFFFF?text=🍓', unit: 'Box' },
+            { id: 109, category: 'Fruits', name: 'Papaya (Medium, 1pc)', price: 80.00, image: 'https://placehold.co/100x100/FFDAB9/000000?text=🍑', unit: 'pc' },
+            { id: 110, category: 'Fruits', name: 'Pineapple (1pc)', price: 130.00, image: 'https://placehold.co/100x100/DAA520/000000?text=🍍', unit: 'pc' },
+            { id: 111, category: 'Fruits', name: 'Watermelon (Large, 1pc)', price: 200.00, image: 'https://placehold.co/100x100/228B22/FFFFFF?text=🍉', unit: 'pc' },
+            { id: 112, category: 'Fruits', name: 'Muskmelon (1pc)', price: 95.00, image: 'https://placehold.co/100x100/F4A460/000000?text=🍈', unit: 'pc' },
+            { id: 113, category: 'Fruits', name: 'Litchi (250g Box)', price: 320.00, image: 'https://placehold.co/100x100/FF6347/FFFFFF?text=🍒', unit: 'Box' },
+            { id: 114, category: 'Fruits', name: 'Guava (1kg)', price: 100.00, image: 'https://placehold.co/100x100/BDB76B/000000?text=🍏', unit: 'kg' },
+            { id: 115, category: 'Fruits', name: 'Custard Apple (Sitaphal, 500g)', price: 190.00, image: 'https://placehold.co/100x100/D3D3D3/000000?text=🍈', unit: 'g' },
+            { id: 116, category: 'Fruits', name: 'Tender Coconut (1pc)', price: 60.00, image: 'https://placehold.co/100x100/808000/FFFFFF?text=🥥', unit: 'pc' },
+            { id: 117, category: 'Fruits', name: 'Avocado (Imported, 1pc)', price: 450.00, image: 'https://placehold.co/100x100/8FBC8F/000000?text=🥑', unit: 'pc' },
+            { id: 118, category: 'Fruits', name: 'Sweet Lime (Mosambi, 1kg)', price: 140.00, image: 'https://placehold.co/100x100/F0E68C/000000?text=🍋', unit: 'kg' },
+            { id: 119, category: 'Fruits', name: 'Amla (Indian Gooseberry, 250g)', price: 75.00, image: 'https://placehold.co/100x100/98FB98/000000?text=🟢', unit: 'g' },
+            { id: 120, category: 'Fruits', name: 'Chikoo (Sapota, 500g)', price: 85.00, image: 'https://placehold.co/100x100/D2B48C/000000?text=🟤', unit: 'g' },
+            { id: 121, category: 'Fruits', name: 'Fig (Anjeer, 250g)', price: 380.00, image: 'https://placehold.co/100x100/800080/FFFFFF?text=💜', unit: 'g' },
+            { id: 122, category: 'Fruits', name: 'Passion Fruit (3pc pack)', price: 210.00, image: 'https://placehold.co/100x100/8B4513/FFFFFF?text=🟣', unit: 'Pack' },
+            { id: 123, category: 'Fruits', name: 'Star Fruit (250g)', price: 160.00, image: 'https://placehold.co/100x100/FFC0CB/000000?text=⭐', unit: 'g' },
+            { id: 124, category: 'Fruits', name: 'Black Plum (Jamun, 250g)', price: 180.00, image: 'https://placehold.co/100x100/483D8B/FFFFFF?text=🍇', unit: 'g' },
+            { id: 125, category: 'Fruits', name: 'Dragon Fruit (1pc)', price: 300.00, image: 'https://placehold.co/100x100/FF69B4/FFFFFF?text=🐉', unit: 'pc' },
+
+            // --- VEGETABLES (25 items) ---
+            { id: 201, category: 'Vegetables', name: 'Organic Carrots (Red, 500g)', price: 65.00, image: 'https://placehold.co/100x100/FF8C00/FFFFFF?text=🥕', unit: 'g' },
+            { id: 202, category: 'Vegetables', name: 'Potato (White, 2kg bag)', price: 80.00, image: 'https://placehold.co/100x100/8B4513/FFFFFF?text=🥔', unit: 'kg' },
+            { id: 203, category: 'Vegetables', name: 'Onion (Red, 1kg bag)', price: 55.00, image: 'https://placehold.co/100x100/B8860B/FFFFFF?text=🧅', unit: 'kg' },
+            { id: 204, category: 'Vegetables', name: 'Cauliflower (1pc)', price: 60.00, image: 'https://placehold.co/100x100/F5F5DC/000000?text=🥦', unit: 'pc' },
+            { id: 205, category: 'Vegetables', name: 'Broccoli (1pc)', price: 120.00, image: 'https://placehold.co/100x100/008000/FFFFFF?text=🥦', unit: 'pc' },
+            { id: 206, category: 'Vegetables', name: 'Brinjal (Large, 500g)', price: 75.00, image: 'https://placehold.co/100x100/483D8B/FFFFFF?text=🍆', unit: 'g' },
+            { id: 207, category: 'Vegetables', name: 'Capsicum (Green, 3pc pack)', price: 110.00, image: 'https://placehold.co/100x100/008000/FFFFFF?text=🌶️', unit: 'pack' },
+            { id: 208, category: 'Vegetables', name: 'Ginger (Fresh, 250g)', price: 50.00, image: 'https://placehold.co/100x100/B8860B/000000?text= rhizome', unit: 'g' },
+            { id: 209, category: 'Vegetables', name: 'Garlic (500g)', price: 90.00, image: 'https://placehold.co/100x100/FFFACD/000000?text=🧄', unit: 'g' },
+            { id: 210, category: 'Vegetables', name: 'Green Chilli (Spicy, 100g)', price: 40.00, image: 'https://placehold.co/100x100/006400/FFFFFF?text=🌶️', unit: 'g' },
+            { id: 211, category: 'Vegetables', name: 'Cucumber (500g)', price: 45.00, image: 'https://placehold.co/100x100/3CB371/FFFFFF?text=🥒', unit: 'g' },
+            { id: 212, category: 'Vegetables', name: 'Pumpkin (Yellow, 1kg)', price: 70.00, image: 'https://placehold.co/100x100/FF7F50/FFFFFF?text=🎃', unit: 'kg' },
+            { id: 213, category: 'Vegetables', name: 'Bitter Gourd (Karela, 500g)', price: 85.00, image: 'https://placehold.co/100x100/6B8E23/FFFFFF?text=🥒', unit: 'g' },
+            { id: 214, category: 'Vegetables', name: 'Ridge Gourd (Torai, 500g)', price: 60.00, image: 'https://placehold.co/100x100/808000/FFFFFF?text=🥒', unit: 'g' },
+            { id: 215, category: 'Vegetables', name: 'Bottlegourd (Lauki, 1pc)', price: 55.00, image: 'https://placehold.co/100x100/F0FFF0/000000?text=🥒', unit: 'pc' },
+            { id: 216, category: 'Vegetables', name: 'Sweet Potato (1kg)', price: 120.00, image: 'https://placehold.co/100x100/CD853F/FFFFFF?text=🍠', unit: 'kg' },
+            { id: 217, category: 'Vegetables', name: 'Beetroot (500g)', price: 50.00, image: 'https://placehold.co/100x100/8B0000/FFFFFF?text=🔴', unit: 'g' },
+            { id: 218, category: 'Vegetables', name: 'Radish (White, 500g)', price: 40.00, image: 'https://placehold.co/100x100/FFFFFF/000000?text=⚪', unit: 'g' },
+            { id: 219, category: 'Vegetables', name: 'Turnip (500g)', price: 60.00, image: 'https://placehold.co/100x100/DDA0DD/FFFFFF?text=🟣', unit: 'g' },
+            { id: 220, category: 'Vegetables', name: 'Mushroom (Button, 200g pack)', price: 150.00, image: 'https://placehold.co/100x100/F5F5DC/000000?text=🍄', unit: 'pack' },
+            { id: 221, category: 'Vegetables', name: 'Baby Corn (200g pack)', price: 95.00, image: 'https://placehold.co/100x100/FFD700/000000?text=🌽', unit: 'pack' },
+            { id: 222, category: 'Vegetables', name: 'Zucchini (Green, 500g)', price: 130.00, image: 'https://placehold.co/100x100/2E8B57/FFFFFF?text=🥒', unit: 'g' },
+            { id: 223, category: 'Vegetables', name: 'Red Cabbage (1pc)', price: 115.00, image: 'https://placehold.co/100x100/800080/FFFFFF?text=🟣', unit: 'pc' },
+            { id: 224, category: 'Vegetables', name: 'Bell Pepper (Yellow, 1pc)', price: 85.00, image: 'https://placehold.co/100x100/FFD700/000000?text=🔔', unit: 'pc' },
+            { id: 225, category: 'Vegetables', name: 'Lady Finger (Bhindi, 500g)', price: 80.00, image: 'https://placehold.co/100x100/3CB371/FFFFFF?text=Okra', unit: 'g' },
+
+            // --- LEAFY GREENS (20 items) ---
+            { id: 301, category: 'Leafy Greens', name: 'Spinach (Palak, 500g bunch)', price: 70.00, image: 'https://placehold.co/100x100/228B22/FFFFFF?text=🥬', unit: 'bunch' },
+            { id: 302, category: 'Leafy Greens', name: 'Methi (Fenugreek, 250g)', price: 50.00, image: 'https://placehold.co/100x100/32CD32/FFFFFF?text=🌱', unit: 'g' },
+            { id: 303, category: 'Leafy Greens', name: 'Coriander (Dhania, large bunch)', price: 40.00, image: 'https://placehold.co/100x100/6B8E23/FFFFFF?text=🍃', unit: 'bunch' },
+            { id: 304, category: 'Leafy Greens', name: 'Mint (Pudina, small bunch)', price: 30.00, image: 'https://placehold.co/100x100/7CFC00/000000?text=🌿', unit: 'bunch' },
+            { id: 305, category: 'Leafy Greens', name: 'Kale (Curly, 250g)', price: 110.00, image: 'https://placehold.co/100x100/006400/FFFFFF?text=🌿', unit: 'g' },
+            { id: 306, category: 'Leafy Greens', name: 'Lettuce (Romaine, 1pc)', price: 95.00, image: 'https://placehold.co/100x100/90EE90/000000?text=🥬', unit: 'pc' },
+            { id: 307, category: 'Leafy Greens', name: 'Arugula (Rocket, 100g pack)', price: 150.00, image: 'https://placehold.co/100x100/ADD8E6/000000?text=🍃', unit: 'pack' },
+            { id: 308, category: 'Leafy Greens', name: 'Mustard Greens (Sarson, 500g)', price: 60.00, image: 'https://placehold.co/100x100/556B2F/FFFFFF?text=🌿', unit: 'g' },
+            { id: 309, category: 'Leafy Greens', name: 'Swiss Chard (250g)', price: 120.00, image: 'https://placehold.co/100x100/DDA0DD/000000?text=🥬', unit: 'g' },
+            { id: 310, category: 'Leafy Greens', name: 'Dill Leaves (Suva, 100g)', price: 45.00, image: 'https://placehold.co/100x100/B0C4DE/000000?text=🌿', unit: 'g' },
+            { id: 311, category: 'Leafy Greens', name: 'Spring Onion (500g bunch)', price: 65.00, image: 'https://placehold.co/100x100/98FB98/000000?text=🧅', unit: 'bunch' },
+            { id: 312, category: 'Leafy Greens', name: 'Curry Leaves (Large pack)', price: 55.00, image: 'https://placehold.co/100x100/8FBC8F/000000?text=🌿', unit: 'pack' },
+            { id: 313, category: 'Leafy Greens', name: 'Basil (Sweet, 50g)', price: 80.00, image: 'https://placehold.co/100x100/98FB98/000000?text=🌱', unit: 'g' },
+            { id: 314, category: 'Leafy Greens', name: 'Thyme (50g)', price: 100.00, image: 'https://placehold.co/100x100/DCDCDC/000000?text=🌿', unit: 'g' },
+            { id: 315, category: 'Leafy Greens', name: 'Rosemary (50g)', price: 120.00, image: 'https://placehold.co/100x100/B0C4DE/000000?text=🌿', unit: 'g' },
+            { id: 316, category: 'Leafy Greens', name: 'Oregano (50g)', price: 90.00, image: 'https://placehold.co/100x100/90EE90/000000?text=🍃', unit: 'g' },
+            { id: 317, category: 'Leafy Greens', name: 'Sage (50g)', price: 115.00, image: 'https://placehold.co/100x100/ADD8E6/000000?text=🌱', unit: 'g' },
+            { id: 318, category: 'Leafy Greens', name: 'Tatsoi (50g)', price: 75.00, image: 'https://placehold.co/100x100/2E8B57/FFFFFF?text=🥬', unit: 'g' },
+            { id: 319, category: 'Leafy Greens', name: 'Watercress (100g)', price: 85.00, image: 'https://placehold.co/100x100/7CFC00/000000?text=🌿', unit: 'g' },
+            { id: 320, category: 'Leafy Greens', name: 'Bok Choy (250g)', price: 105.00, image: 'https://placehold.co/100x100/F0FFF0/000000?text=🥬', unit: 'g' },
+            
+            // --- PULSES (20 items) ---
+            { id: 401, category: 'Pulses', name: 'Red Lentils (Masoor Dal, 500g)', price: 85.00, image: 'https://placehold.co/100x100/B22222/FFFFFF?text=🔴', unit: 'g' },
+            { id: 402, category: 'Pulses', name: 'Black Gram (Urad Dal Whole, 1kg)', price: 160.00, image: 'https://placehold.co/100x100/000000/FFFFFF?text=⚫', unit: 'kg' },
+            { id: 403, category: 'Pulses', name: 'Chickpeas (Kabuli Chana, 500g)', price: 75.00, image: 'https://placehold.co/100x100/F0E68C/000000?text=🟡', unit: 'g' },
+            { id: 404, category: 'Pulses', name: 'Green Gram (Moong Dal Split, 1kg)', price: 190.00, image: 'https://placehold.co/100x100/9ACD32/FFFFFF?text=🟢', unit: 'kg' },
+            { id: 405, category: 'Pulses', name: 'Toor Dal (Pigeon Pea, 1kg)', price: 175.00, image: 'https://placehold.co/100x100/DAA520/FFFFFF?text=🟤', unit: 'kg' },
+            { id: 406, category: 'Pulses', name: 'Kidney Beans (Rajma, 500g)', price: 110.00, image: 'https://placehold.co/100x100/8B4513/FFFFFF?text=🫘', unit: 'g' },
+            { id: 407, category: 'Pulses', name: 'White Peas (Matar, 500g)', price: 60.00, image: 'https://placehold.co/100x100/F0FFF0/000000?text=⚪', unit: 'g' },
+            { id: 408, category: 'Pulses', name: 'Black Eyed Peas (Lobiya, 500g)', price: 95.00, image: 'https://placehold.co/100x100/D2B48C/000000?text=🫘', unit: 'g' },
+            { id: 409, category: 'Pulses', name: 'Horse Gram (Kollu, 1kg)', price: 210.00, image: 'https://placehold.co/100x100/556B2F/FFFFFF?text=⚫', unit: 'kg' },
+            { id: 410, category: 'Pulses', name: 'Moth Beans (Matki, 500g)', price: 70.00, image: 'https://placehold.co/100x100/BDB76B/000000?text=🫘', unit: 'g' },
+            { id: 411, category: 'Pulses', name: 'Green Lentils (Whole Moong, 1kg)', price: 185.00, image: 'https://placehold.co/100x100/2E8B57/FFFFFF?text=🟢', unit: 'kg' },
+            { id: 412, category: 'Pulses', name: 'Split Chickpeas (Chana Dal, 1kg)', price: 140.00, image: 'https://placehold.co/100x100/FFD700/000000?text=🟡', unit: 'kg' },
+            { id: 413, category: 'Pulses', name: 'Yellow Split Peas (500g)', price: 80.00, image: 'https://placehold.co/100x100/FFDAB9/000000?text=🟡', unit: 'g' },
+            { id: 414, category: 'Pulses', name: 'Soybeans (500g)', price: 90.00, image: 'https://placehold.co/100x100/D3D3D3/000000?text=⚪', unit: 'g' },
+            { id: 415, category: 'Pulses', name: 'Adzuki Beans (500g)', price: 130.00, image: 'https://placehold.co/100x100/A00000/FFFFFF?text=🔴', unit: 'g' },
+            { id: 416, category: 'Pulses', name: 'Pinto Beans (500g)', price: 125.00, image: 'https://placehold.co/100x100/8B4513/FFFFFF?text=🫘', unit: 'g' },
+            { id: 417, category: 'Pulses', name: 'Navy Beans (500g)', price: 115.00, image: 'https://placehold.co/100x100/FFFFFF/000000?text=⚪', unit: 'g' },
+            { id: 418, category: 'Pulses', name: 'Lima Beans (500g)', price: 105.00, image: 'https://placehold.co/100x100/9ACD32/000000?text=🟢', unit: 'g' },
+            { id: 419, category: 'Pulses', name: 'Black Beluga Lentils (250g)', price: 250.00, image: 'https://placehold.co/100x100/000000/FFFFFF?text=⚫', unit: 'g' },
+            { id: 420, category: 'Pulses', name: 'Fava Beans (Broad Beans, 500g)', price: 98.00, image: 'https://placehold.co/100x100/556B2F/FFFFFF?text=🫘', unit: 'g' },
+
+            // --- RICE (20 items) ---
+            { id: 501, category: 'Rice', name: 'Brown Basmati Rice (5kg)', price: 750.00, image: 'https://placehold.co/100x100/F0E68C/000000?text=🍚', unit: 'kg' },
+            { id: 502, category: 'Rice', name: 'White Kolam Rice (2kg)', price: 180.00, image: 'https://placehold.co/100x100/F5F5DC/000000?text=🍚', unit: 'kg' },
+            { id: 503, category: 'Rice', name: 'Black Forbidden Rice (500g)', price: 310.00, image: 'https://placehold.co/100x100/2F4F4F/FFFFFF?text=⚫', unit: 'g' },
+            { id: 504, category: 'Rice', name: 'Red Rice (Unpolished, 1kg)', price: 220.00, image: 'https://placehold.co/100x100/B22222/FFFFFF?text=🔴', unit: 'kg' },
+            { id: 505, category: 'Rice', name: 'Sona Masuri Rice (5kg)', price: 650.00, image: 'https://placehold.co/100x100/FFFACD/000000?text=🍚', unit: 'kg' },
+            { id: 506, category: 'Rice', name: 'Ponni Rice (1kg)', price: 130.00, image: 'https://placehold.co/100x100/F0FFF0/000000?text=🍚', unit: 'kg' },
+            { id: 507, category: 'Rice', name: 'Ambemohar Rice (Fragrant, 500g)', price: 190.00, image: 'https://placehold.co/100x100/F0E68C/000000?text=🍚', unit: 'g' },
+            { id: 508, category: 'Rice', name: 'Jasmine Rice (Imported, 1kg)', price: 350.00, image: 'https://placehold.co/100x100/F5DEB3/000000?text=🌾', unit: 'kg' },
+            { id: 509, category: 'Rice', name: 'Gobindobhog Rice (Short Grain, 1kg)', price: 280.00, image: 'https://placehold.co/100x100/D3D3D3/000000?text=🍚', unit: 'kg' },
+            { id: 510, category: 'Rice', name: 'Himalayan White Basmati (1kg)', price: 195.00, image: 'https://placehold.co/100x100/FAF0E6/000000?text=🍚', unit: 'kg' },
+            { id: 511, category: 'Rice', name: 'Parboiled Rice (Idli Rice, 2kg)', price: 210.00, image: 'https://placehold.co/100x100/E6E6FA/000000?text=🍚', unit: 'kg' },
+            { id: 512, category: 'Rice', name: 'Hand-Pounded Rice (1kg)', price: 170.00, image: 'https://placehold.co/100x100/BDB76B/000000?text=🍚', unit: 'kg' },
+            { id: 513, category: 'Rice', name: 'Wild Rice (500g)', price: 420.00, image: 'https://placehold.co/100x100/556B2F/FFFFFF?text=🌾', unit: 'g' },
+            { id: 514, category: 'Rice', name: 'Kaima Rice (Biryani Grade, 1kg)', price: 290.00, image: 'https://placehold.co/100x100/FFDAB9/000000?text=🍚', unit: 'kg' },
+            { id: 515, category: 'Rice', name: 'Matta Rice (Kerala Red, 1kg)', price: 165.00, image: 'https://placehold.co/100x100/8B4513/FFFFFF?text=🔴', unit: 'kg' },
+            { id: 516, category: 'Rice', name: 'Mappillai Samba Rice (1kg)', price: 230.00, image: 'https://placehold.co/100x100/CD5C5C/FFFFFF?text=🍚', unit: 'kg' },
+            { id: 517, category: 'Rice', name: 'Seeraga Samba Rice (1kg)', price: 270.00, image: 'https://placehold.co/100x100/DCDCDC/000000?text=🍚', unit: 'kg' },
+            { id: 518, category: 'Rice', name: 'Bamboo Rice (500g)', price: 380.00, image: 'https://placehold.co/100x100/3CB371/FFFFFF?text=🎋', unit: 'g' },
+            { id: 519, category: 'Rice', name: 'Rajamudi Rice (1kg)', price: 240.00, image: 'https://placehold.co/100x100/B8860B/FFFFFF?text=🍚', unit: 'kg' },
+            { id: 520, category: 'Rice', name: 'Jeera Rice (1kg)', price: 205.00, image: 'https://placehold.co/100x100/98FB98/000000?text=🍚', unit: 'kg' },
+        ]; // Total products: 25 + 25 + 20 + 20 + 20 = 110
+
+        const productCategories = ['Fruits', 'Vegetables', 'Leafy Greens', 'Pulses', 'Rice'];
+        let cart = []; // In-memory storage for the cart
+
+        // --- 2. VIEW MANAGEMENT ---
+        const views = document.querySelectorAll('.view');
+        
+        /**
+         * Navigates to a specific view section.
+         * @param {string} viewId - The ID of the view to show (e.g., 'home-view', 'shop-category-view').
+         * @param {string} [data] - Optional data (e.g., category name) to pass for rendering.
+         */
+        function navigateTo(viewId, data = null) {
+            views.forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            const targetView = document.getElementById(viewId);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                window.scrollTo(0, 0); // Scroll to top on navigation
+
+                if (viewId === 'shop-category-view') {
+                    renderCategories();
+                } else if (viewId === 'product-listing-view' && data) {
+                    renderProducts(data);
+                }
+            }
+        }
+
+        // --- 3. RENDERING FUNCTIONS ---
+        
+        /** Renders the grid of product categories. */
+        function renderCategories() {
+            const container = document.getElementById('category-grid');
+            container.innerHTML = productCategories.map(category => {
+                let emoji = '📦';
+                if (category === 'Fruits') emoji = '🍎';
+                else if (category === 'Vegetables') emoji = '🥦';
+                else if (category === 'Leafy Greens') emoji = '🥬';
+                else if (category === 'Pulses') emoji = '🫘';
+                else if (category === 'Rice') emoji = '🍚';
+
+                return `
+                    <button onclick="navigateTo('product-listing-view', '${category}')" 
+                            class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 border-b-4 border-primary-green text-center transform hover:scale-105">
+                        <div class="text-6xl mb-3">${emoji}</div>
+                        <h4 class="text-xl font-bold text-gray-900">${category}</h4>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /** * Renders the list of products for a selected category.
+         * @param {string} category - The category to filter products by.
+         */
+        function renderProducts(category) {
+            document.getElementById('product-listing-title').textContent = `Organic ${category}`;
+            const container = document.getElementById('product-grid');
+            const categoryProducts = products.filter(p => p.category === category);
+            
+            if (categoryProducts.length === 0) {
+                container.innerHTML = '<p class="text-center col-span-full text-gray-500">No products found in this category.</p>';
+                return;
+            }
+
+            container.innerHTML = categoryProducts.map(product => `
+                <div class="bg-white p-4 rounded-xl shadow-lg hover:shadow-xl transition duration-300 flex flex-col">
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-32 object-contain rounded-lg mb-4">
+                    <h5 class="text-lg font-bold text-gray-900 flex-grow">${product.name}</h5>
+                    <p class="text-2xl font-extrabold text-primary-green mt-2 mb-3">${CURRENCY_SYMBOL}${product.price.toFixed(2)}</p>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <label for="qty-${product.id}" class="text-sm font-medium">Quantity:</label>
+                        <input type="number" id="qty-${product.id}" value="1" min="1" max="100" class="w-16 p-2 border border-gray-300 rounded-lg text-center" onchange="this.value = Math.max(1, parseInt(this.value) || 1)">
+                        <span class="text-sm text-gray-600">(${product.unit})</span>
+                    </div>
+                    <button onclick="addToCart(${product.id})" class="w-full py-2 bg-accent-yellow text-primary-green font-bold rounded-lg shadow-md hover:bg-yellow-400 transition duration-300">
+                        Add to Cart
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        /** Renders the items inside the cart modal. */
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalElement = document.getElementById('cart-total-amount');
+            let total = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 mt-8">Your cart is empty. Add some fresh organic produce!</p>';
+                totalElement.textContent = `${CURRENCY_SYMBOL}0.00`;
+                return;
+            }
+
+            const html = cart.map(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+
+                return `
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <div class="flex items-start">
+                            <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-contain rounded mr-3">
+                            <div>
+                                <h6 class="font-semibold text-sm">${item.name}</h6>
+                                <p class="text-xs text-gray-600">${CURRENCY_SYMBOL}${item.price.toFixed(2)} x ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <div class="text-sm font-bold text-primary-green">
+                            ${CURRENCY_SYMBOL}${subtotal.toFixed(2)}
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 text-lg hover:text-red-700 ml-2 leading-none">&times;</button>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+            totalElement.textContent = `${CURRENCY_SYMBOL}${total.toFixed(2)}`;
+        }
+
+        /** Updates the cart count in the navigation bar. */
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        // --- 4. CART LOGIC ---
+        
+        /** Adds a product to the cart. */
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const qtyInput = document.getElementById(`qty-${productId}`);
+            const quantity = parseInt(qtyInput ? qtyInput.value : 1);
+
+            if (quantity <= 0) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({ ...product, quantity });
+            }
+
+            updateCartCount();
+            showNotification();
+
+            // Reset quantity input to 1 after adding (if it exists)
+            if (qtyInput) {
+                qtyInput.value = 1;
+            }
+        }
+
+        /** Removes a product entirely from the cart. */
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartCount();
+            renderCart();
+        }
+
+        /** Clears all items from the cart. */
+        function clearCart() {
+            cart = [];
+            updateCartCount();
+            renderCart();
+        }
+
+        /** Shows or hides the cart modal. */
+        function toggleCart(open) {
+            const modal = document.getElementById('cart-modal');
+            if (open) {
+                renderCart();
+                modal.classList.add('open');
+            } else {
+                modal.classList.remove('open');
+            }
+        }
+
+        // --- 5. NOTIFICATION SYSTEM ---
+
+        /** Shows a notification for 3 seconds. */
+        function showNotification() {
+            const toast = document.getElementById('notification-toast');
+            
+            // Immediately hide previous notification if active
+            toast.classList.remove('notification-show');
+            toast.classList.add('notification-hide');
+
+            // Show the current notification
+            setTimeout(() => {
+                toast.classList.remove('notification-hide');
+                toast.classList.add('notification-show');
+            }, 50); // Small delay to reset transition
+
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('notification-show');
+                toast.classList.add('notification-hide');
+            }, 3000);
+        }
+
+        // --- 6. INITIALIZATION ---
+
+        // Initialize the app on load
+        window.onload = function() {
+            // Ensure only the home view is visible on initial load
+            navigateTo('home-view'); 
+            updateCartCount();
+        };
+
+    </script>
+</body>
+</html>
